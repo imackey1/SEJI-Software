@@ -106,5 +106,33 @@ class TestWorksWithRealScanner(unittest.TestCase):
         self.assertEqual(by_name["clip.mp4"].fighter_class, FighterClass.BARBARIAN)
 
 
+class TestClassBalance(unittest.TestCase):
+    """Rule 4: a desktop of shortcuts and web links shouldn't be all Rogues."""
+
+    def classes(self, items):
+        results = classify_fighters(items)
+        return {r.record.filename: r.fighter_class for r in results.values() if r.role == "fighter"}
+
+    def test_a_desktop_of_web_links_still_gets_every_class(self):
+        items = [make_item(f"game{i}.url", size_bytes=100 * (i + 1)) for i in range(8)]
+        classes = self.classes(items)
+        counts = {c: list(classes.values()).count(c) for c in FighterClass}
+        self.assertGreaterEqual(min(counts.values()), 2)          # 25% of 8 fighters each
+        self.assertEqual(classes["game7.url"], FighterClass.BARBARIAN)  # the biggest
+
+    def test_wordy_files_are_the_ones_made_mages(self):
+        items = [make_item(f"link{i}.url", size_bytes=500) for i in range(5)]
+        items.append(make_item("notes.dat", size_bytes=400, word_count=900))
+        self.assertEqual(self.classes(items)["notes.dat"], FighterClass.MAGE)
+
+    def test_hidden_and_system_files_always_stay_rogues(self):
+        items = [make_item(f"secret{i}.txt", size_bytes=10_000 * (i + 1), hidden=True) for i in range(6)]
+        self.assertEqual(set(self.classes(items).values()), {FighterClass.ROGUE})
+
+    def test_a_tiny_scan_is_left_alone(self):
+        items = [make_item("a.url"), make_item("b.url")]
+        self.assertEqual(set(self.classes(items).values()), {FighterClass.ROGUE})
+
+
 if __name__ == "__main__":
     unittest.main()
