@@ -446,6 +446,143 @@ class TestRecruitmentDialogue(unittest.TestCase):
                     )
 
 
+class TestRecruitmentRefusal(unittest.TestCase):
+    def test_refusal_uses_class_lines(self):
+        for _ in range(20):
+            line = nlg.generate_dialogue({}, situations.RECRUITMENT_REFUSAL, character_class="Rogue")
+            self.assertIn(line, library.CLASS_RECRUITMENT_REFUSALS["Rogue"])
+
+    def test_refusal_falls_back_to_generic_lines(self):
+        line = nlg.generate_dialogue({}, situations.RECRUITMENT_REFUSAL)
+        self.assertIn(line, library.RECRUITMENT_REFUSALS)
+
+
+class TestNewDialogueSituations(unittest.TestCase):
+    """Tests for the new boss, Recycle Bin, NPC, team, and skill dialogue."""
+
+    def test_new_dialogue_situations_use_correct_library_sections(self):
+        test_cases = {
+            situations.BOSS_INTRO: library.BOSS_INTRO,
+            situations.BOSS_DEFEAT: library.BOSS_DEFEAT,
+            situations.RECYCLE_BIN_INTRO: library.RECYCLE_BIN_INTRO,
+            situations.RECYCLE_BIN_TAUNT: library.RECYCLE_BIN_TAUNTS,
+            situations.RECYCLE_BIN_LOW_HEALTH: library.RECYCLE_BIN_LOW_HEALTH,
+            situations.RECYCLE_BIN_DEFEAT: library.RECYCLE_BIN_DEFEAT,
+            situations.TEACHER_GREETING: library.TEACHER_GREETINGS,
+            situations.SHOPKEEPER_GREETING: library.SHOPKEEPER_GREETINGS,
+            situations.FILE_FOR_HIRE_GREETING: library.FILE_FOR_HIRE_GREETINGS,
+            situations.TEAMMATE_LEAVING: library.TEAMMATE_LEAVING,
+            situations.TEAMMATE_LEARN_SKILL: library.TEAMMATE_LEARN_SKILL,
+            situations.ALLY_KNOCKED_OUT: library.ALLY_KNOCKED_OUT,
+        }
+
+        for situation, expected_lines in test_cases.items():
+            with self.subTest(situation=situation):
+                for _ in range(20):
+                    dialogue = nlg.generate_dialogue(
+                        situation=situation
+                    )
+
+                    self.assertIn(dialogue, expected_lines)
+
+    def test_skill_callouts_for_all_skills(self):
+        for skill_key, expected_lines in library.SKILL_CALLOUTS.items():
+            with self.subTest(skill=skill_key):
+                for _ in range(20):
+                    dialogue = nlg.generate_dialogue(
+                        situation=situations.SKILL_CALLOUT,
+                        skill_key=skill_key,
+                        actor="TestFile",
+                        target="EnemyFile",
+                    )
+
+                    self.assertIsInstance(dialogue, str)
+                    self.assertTrue(dialogue.strip())
+                    self.assertIn(
+                        dialogue,
+                        [
+                            line.format(actor="TestFile", target="EnemyFile")
+                            for line in expected_lines
+                        ],
+                    )
+
+    def test_skill_callout_unknown_skill_uses_fallback(self):
+        dialogue = nlg.generate_dialogue(
+            situation=situations.SKILL_CALLOUT,
+            skill_key="unknown_skill",
+            actor="TestFile",
+            target="EnemyFile",
+        )
+
+        self.assertEqual(dialogue, "TestFile used unknown_skill!")
+
+    def test_skill_callout_replaces_target_placeholder(self):
+        dialogue = nlg.generate_skill_callout(
+            "flash_photo",
+            "TestFile",
+            "EnemyFile",
+        )
+
+        self.assertNotIn("{target}", dialogue)
+        self.assertNotIn("{actor}", dialogue)
+
+    def test_new_dialogue_library_sections_are_not_empty(self):
+        sections = [
+            library.BOSS_INTRO,
+            library.BOSS_DEFEAT,
+            library.RECYCLE_BIN_INTRO,
+            library.RECYCLE_BIN_TAUNTS,
+            library.RECYCLE_BIN_LOW_HEALTH,
+            library.RECYCLE_BIN_DEFEAT,
+            library.TEACHER_GREETINGS,
+            library.SHOPKEEPER_GREETINGS,
+            library.FILE_FOR_HIRE_GREETINGS,
+            library.TEAMMATE_LEAVING,
+            library.TEAMMATE_LEARN_SKILL,
+            library.ALLY_KNOCKED_OUT,
+        ]
+
+        for section in sections:
+            with self.subTest(section=section):
+                self.assertTrue(section)
+                self.assertTrue(all(
+                    isinstance(line, str) and line.strip()
+                    for line in section
+                ))
+
+    def test_skill_callout_library_covers_all_sixteen_skills(self):
+        expected_skills = {
+            "buffering_barrage",
+            "flash_photo",
+            "bass_drop",
+            "track_changes",
+            "read_only",
+            "div_zero",
+            "keynote",
+            "wall_of_text",
+            "execute",
+            "zip_bomb",
+            "infinite_loop",
+            "corrupt",
+            "empty_bin",
+            "overwrite",
+            "defragment",
+            "backstab",
+        }
+
+        self.assertEqual(
+            set(library.SKILL_CALLOUTS.keys()),
+            expected_skills,
+        )
+
+    def test_skill_callout_lines_are_not_empty(self):
+        for skill_key, lines in library.SKILL_CALLOUTS.items():
+            with self.subTest(skill=skill_key):
+                self.assertTrue(lines)
+                self.assertTrue(all(
+                    isinstance(line, str) and line.strip()
+                    for line in lines
+                ))
 
 if __name__ == "__main__":
     unittest.main()
