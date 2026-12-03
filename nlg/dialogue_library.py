@@ -749,3 +749,196 @@ TRAIT_RECRUITMENT_RESPONSES = {
         "Execution confirmed. I'll join your team.",
     ],
 }
+
+# Said by a beaten file that turns down the offer to join.
+RECRUITMENT_REFUSALS = [
+    "Nice try. I don't take orders from you.",
+    "I'd rather be deleted.",
+    "Beat me once, sure. Join you? Never.",
+    "Access denied.",
+    "Not a chance. I work alone.",
+]
+
+CLASS_RECRUITMENT_REFUSALS = {
+    "Barbarian": [
+        "I FOLLOW NO ONE!",
+        "YOU GOT LUCKY. I'M NOT JOINING ANYONE.",
+    ],
+
+    "Mage": [
+        "My knowledge isn't for sale.",
+        "Your offer has been rejected.",
+    ],
+
+    "Rogue": [
+        "I'll be gone before you blink.",
+        "Catch me next time. If you can.",
+    ],
+}
+
+# Bosses
+
+RECYCLE_BIN_INTRO = [
+    "Everything deleted eventually finds its way to me.",
+    "You thought those files were gone? Nothing escapes the Bin.",
+    "Welcome to your final destination. I hope you enjoy the trash.",
+]
+
+RECYCLE_BIN_TAUNTS = [
+    "You belong in here with the rest of the junk!",
+    "Is that all you've got? I've seen corrupted files fight harder.",
+    "Consider yourself permanently deleted!",
+    "Your storage space is about to become available.",
+]
+
+RECYCLE_BIN_LOW_HEALTH = [
+    "No... I refuse to be emptied!",
+    "You can't delete what was already discarded!",
+    "This isn't how my story ends!",
+]
+
+RECYCLE_BIN_DEFEAT = [
+    "The Bin... has been emptied...",
+    "I guess everything must be deleted eventually...",
+    "Restore point... unavailable...",
+]
+
+BOSS_INTRO = [
+    "You've made it this far. Unfortunately, this is where your progress ends.",
+    "I am not like the other files you've encountered. Prepare yourself.",
+    "You should have turned back while you still had the chance.",
+    "Let's see if your little team can survive a real challenge.",
+]
+
+BOSS_DEFEAT = [
+    "Impossible... how could a file like you defeat me?",
+    "I underestimated your potential...",
+    "My processes... are shutting down...",
+    "Enjoy your victory. It won't last forever...",
+]
+
+# NPC greetings
+
+TEACHER_GREETINGS = [
+    "Welcome, students! Ready to learn something new?",
+    "Knowledge is power. And around here, power is everything.",
+    "Take a seat. I've got a few tricks to teach you.",
+]
+
+SHOPKEEPER_GREETINGS = [
+    "Welcome! Looking to upgrade your equipment?",
+    "I've got everything a growing file needs.",
+    "Gold doesn't grow on hard drives, you know. What'll it be?",
+]
+
+FILE_FOR_HIRE_GREETINGS = [
+    "Looking for another teammate? I might be interested.",
+    "I've been waiting for a chance to join a capable crew.",
+    "You look like you could use some extra storage... I mean, backup!",
+]
+
+# Team Dialogue
+
+TEAMMATE_LEAVING = [
+    "It's time for me to move on. Good luck out there.",
+    "I can't keep up anymore. You'll have to continue without me.",
+    "This is where our paths separate. Take care.",
+]
+
+TEAMMATE_LEARN_SKILL = [
+    "I think I've figured out something new!",
+    "New skill unlocked. Let's put it to use!",
+    "I've been practicing. I won't let the team down.",
+]
+
+ALLY_KNOCKED_OUT = [
+    "Someone help! We've lost an ally!",
+    "They're down! We need to keep fighting!",
+    "No! Get back up! We still need you!",
+]
+
+# Special skill callouts
+# All skill dialogue is stored here instead of combat/skills.py.
+
+SKILL_CALLOUTS = {
+    "buffering_barrage": [
+        "Buffering... buffering... HIT HIT HIT!",
+        "Now playing: your defeat. In 4K.",
+        "Skip intro? Not this time!",
+    ],
+    "flash_photo": [
+        "Say cheese!",
+        "Smile, {target}! Flash ON!",
+        "Hold still - this is going in the album.",
+    ],
+    "bass_drop": [
+        "Turn it UP!",
+        "Wait for it... DROP!",
+        "This track slaps. So do I.",
+    ],
+    "track_changes": [
+        "Accepting all changes - including your recovery!",
+        "Let me fix that typo in your HP.",
+        "Revision history restored!",
+    ],
+    "read_only": [
+        "This team is now READ-ONLY.",
+        "You can't edit us. Locked!",
+        "Permission denied, {target}.",
+    ],
+    "div_zero": [
+        "#DIV/0! Your HP is undefined.",
+        "=SUM(your_pain) ... calculating ...",
+        "Error spreading to cell {target}!",
+    ],
+    "keynote": [
+        "Next slide, please! TEAM, ATTACK!",
+        "In conclusion: we win.",
+        "Thank you, thank you. Now FIGHT!",
+    ],
+    "wall_of_text": [
+        "TL;DR: you lose.",
+        "Let me explain. At length.",
+        "Chapter one: how I beat {target}...",
+    ],
+    "execute": [
+        "Do you want to allow this app to make changes? Too late.",
+        "Running EXECUTE.EXE on {target}...",
+        "Installing: your defeat. 100% complete.",
+    ],
+    "zip_bomb": [
+        "Extracting... EVERYTHING!",
+        "42 kilobytes of pure destruction!",
+        "Unpacking a surprise for all of you!",
+    ],
+    "infinite_loop": [
+        "while True: {target}.freeze()",
+        "Stack overflow! You're stuck now.",
+        "Infinite loop detected. Not my problem.",
+    ],
+    "corrupt": [
+        "Your bytes are mine now.",
+        "CRC check failed... for you.",
+        "Corrupting {target}... absorbing...",
+    ],
+    "empty_bin": [
+        "Are you sure you want to permanently delete these items? I am.",
+        "Emptying the bin... and YOU are in it.",
+        "Nothing gets restored from here.",
+    ],
+    "overwrite": [
+        "OVERWRITE! Replace all? YES!",
+        "Save over you? Don't mind if I do!",
+        "No undo for this one!",
+    ],
+    "defragment": [
+        "Defragmenting... everyone, pull yourselves together!",
+        "Reorganizing your sectors. Feel better?",
+        "Optimizing team health...",
+    ],
+    "backstab": [
+        "You never saw me in the file list.",
+        "Hidden attribute: STAB.",
+        "Behind you, {target}.",
+    ],
+}

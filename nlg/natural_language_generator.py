@@ -10,7 +10,14 @@ def _class_name(character_class):
     return getattr(character_class, "value", character_class)
 
 
-def generate_dialogue(metadata, situation, character_class = None):
+def generate_dialogue(
+    metadata=None,
+    situation=None,
+    character_class=None,
+    skill_key=None,
+    actor="Your file",
+    target=""
+):
     character_class = _class_name(character_class)
 
     if situation == situations.INTRO:
@@ -20,11 +27,14 @@ def generate_dialogue(metadata, situation, character_class = None):
         return generate_enemy_dialogue(metadata)
 
     elif situation == situations.RECRUITMENT_OFFER:
-        return generate_recruitment_offer(character_class) 
+        return generate_recruitment_offer(character_class)
 
     elif situation == situations.RECRUITMENT_RESPONSE:
         return generate_recruitment_response(metadata, character_class)
-    
+
+    elif situation == situations.RECRUITMENT_REFUSAL:
+        return generate_recruitment_refusal(character_class)
+
     elif situation == situations.ATTACK:
         return _generate_combat_dialogue(
             metadata, situations.ATTACK, character_class
@@ -44,15 +54,56 @@ def generate_dialogue(metadata, situation, character_class = None):
         return _generate_combat_dialogue(
             metadata, situations.DODGE, character_class
         )
-    
+
+    elif situation == situations.SKILL_CALLOUT:
+        return generate_skill_callout(skill_key, actor, target)
+
     elif situation == situations.VICTORY:
         return random.choice(library.VICTORY)
 
     elif situation == situations.DEFEAT:
         return random.choice(library.DEFEAT)
 
-    else:
-        return "Prepare yourself."
+    # Boss dialogue
+    elif situation == situations.BOSS_INTRO:
+        return generate_boss_intro()
+
+    elif situation == situations.BOSS_DEFEAT:
+        return generate_boss_defeat()
+
+    elif situation == situations.RECYCLE_BIN_INTRO:
+        return generate_recycle_bin_intro()
+
+    elif situation == situations.RECYCLE_BIN_TAUNT:
+        return generate_recycle_bin_taunt()
+
+    elif situation == situations.RECYCLE_BIN_LOW_HEALTH:
+        return generate_recycle_bin_low_health()
+
+    elif situation == situations.RECYCLE_BIN_DEFEAT:
+        return generate_recycle_bin_defeat()
+
+    # NPC dialogue
+    elif situation == situations.TEACHER_GREETING:
+        return generate_teacher_greeting()
+
+    elif situation == situations.SHOPKEEPER_GREETING:
+        return generate_shopkeeper_greeting()
+
+    elif situation == situations.FILE_FOR_HIRE_GREETING:
+        return generate_file_for_hire_greeting()
+
+    # Team dialogue
+    elif situation == situations.TEAMMATE_LEAVING:
+        return generate_teammate_leaving()
+
+    elif situation == situations.TEAMMATE_LEARN_SKILL:
+        return generate_teammate_learn_skill()
+
+    elif situation == situations.ALLY_KNOCKED_OUT:
+        return generate_ally_knocked_out()
+
+    return "Prepare yourself."
 
 def generate_attack_dialogue(character_class = None):
     character_class = _class_name(character_class)
@@ -203,3 +254,79 @@ def generate_recruitment_response(metadata, character_class=None):
 
     # Final priority: generic response.
     return random.choice(library.RECRUITMENT_RESPONSES)
+
+
+def generate_recruitment_refusal(character_class=None):
+    character_class = _class_name(character_class)
+
+    if character_class in library.CLASS_RECRUITMENT_REFUSALS:
+        return random.choice(library.CLASS_RECRUITMENT_REFUSALS[character_class])
+
+    return random.choice(library.RECRUITMENT_REFUSALS)
+
+# Skill dialogue
+
+def generate_skill_callout(skill_key, actor, target=""):
+    lines = library.SKILL_CALLOUTS.get(skill_key)
+
+    if not lines:
+        return f"{actor} used {skill_key}!"
+
+    return random.choice(lines).format(
+        actor=actor,
+        target=target
+    )
+
+
+# Boss dialogue
+
+def generate_boss_intro():
+    return random.choice(library.BOSS_INTRO)
+
+
+def generate_boss_defeat():
+    return random.choice(library.BOSS_DEFEAT)
+
+
+def generate_recycle_bin_intro():
+    return random.choice(library.RECYCLE_BIN_INTRO)
+
+
+def generate_recycle_bin_taunt():
+    return random.choice(library.RECYCLE_BIN_TAUNTS)
+
+
+def generate_recycle_bin_low_health():
+    return random.choice(library.RECYCLE_BIN_LOW_HEALTH)
+
+
+def generate_recycle_bin_defeat():
+    return random.choice(library.RECYCLE_BIN_DEFEAT)
+
+
+# NPC dialogue
+
+def generate_teacher_greeting():
+    return random.choice(library.TEACHER_GREETINGS)
+
+
+def generate_shopkeeper_greeting():
+    return random.choice(library.SHOPKEEPER_GREETINGS)
+
+
+def generate_file_for_hire_greeting():
+    return random.choice(library.FILE_FOR_HIRE_GREETINGS)
+
+
+# Team dialogue
+
+def generate_teammate_leaving():
+    return random.choice(library.TEAMMATE_LEAVING)
+
+
+def generate_teammate_learn_skill():
+    return random.choice(library.TEAMMATE_LEARN_SKILL)
+
+
+def generate_ally_knocked_out():
+    return random.choice(library.ALLY_KNOCKED_OUT)
