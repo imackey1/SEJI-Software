@@ -10,6 +10,9 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Optional
 
+from .file_attributes import (FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_SYSTEM, ONLINE_ONLY_FLAGS,
+                               is_online_only)
+from .shell_icons import shell_icon
 from .word_count import WORD_COUNT_EXTENSIONS
 from .word_count import count_words as _count_words
 
@@ -18,11 +21,6 @@ IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".ico"}
 NAME_STRIP_EXTENSIONS = {".lnk", ".url", ".exe"}  # Explorer hides these, so we do too
 ICON_CACHE_DIR = Path(tempfile.gettempdir()) / "desktop_warfare_icons"
 WORD_COUNT_CACHE_DIR = Path(tempfile.gettempdir()) / "desktop_warfare_word_counts"
-
-FILE_ATTRIBUTE_HIDDEN = 0x2
-FILE_ATTRIBUTE_SYSTEM = 0x4
-# OneDrive "online-only" files show up as one of these. Opening them downloads them.
-ONLINE_ONLY_FLAGS = 0x1000 | 0x40000 | 0x400000
 
 # The desktop you see is two folders merged: yours and the shared Public Desktop
 FOLDERID_DESKTOP = "{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}"
@@ -133,6 +131,8 @@ def _resolve_shortcut(lnk_path: Path) -> Optional[Path]:
 
 def _extract_exe_icon(exe_path: Path) -> Optional[Path]:
     # Saves the icon inside an .exe as a .ico file, once per exe
+    if is_online_only(exe_path):  # reading an online-only .exe would download it
+        return None
     try:
         stat = exe_path.stat()
         key = f"{str(exe_path).lower()}|{stat.st_mtime_ns}|{stat.st_size}"
@@ -150,13 +150,22 @@ def _extract_exe_icon(exe_path: Path) -> Optional[Path]:
 
 
 def _find_icon(path: Path, extension: str) -> Optional[Path]:
+    # OneDrive "online-only" files have no contents on this disk: reading one,
+    # or letting the shell thumbnail it, silently downloads it. Never do that.
+    if is_online_only(path):
+        return None
+
+    # First choice: exactly what Explorer shows (real thumbnails, real app icons). Windows only.
+    shell = shell_icon(path)
+    if shell is not None:
+        return shell
     if extension in IMAGE_EXTENSIONS:
         return path
     if extension == ".exe":
         return _extract_exe_icon(path)
     if extension == ".lnk":
         target = _resolve_shortcut(path)
-        if target is None or not target.exists():
+        if target is None or not target.exists() or is_online_only(target):
             return None
         if target.suffix.lower() == ".exe":
             return _extract_exe_icon(target)
@@ -191,6 +200,8 @@ def _cached_word_count(path: Path, extension: str) -> int:
     # Counting means opening the file, which is the slowest part of a scan.
     # Cache the number on disk, keyed the same way as the icon cache so an
     # edited file misses and gets counted again.
+    if is_online_only(path):  # opening a cloud placeholder would download it
+        return 0
     try:
         stat = path.stat()
         key = f"{str(path).lower()}|{stat.st_mtime_ns}|{stat.st_size}|{extension}"
