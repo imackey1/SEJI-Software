@@ -19,6 +19,12 @@ Fighter class
        "unassuming, easy to overlook" path, and it's what gives Rogue a
        real population instead of only ever being the rare hidden-flag
        catch.
+    4. Class balance (added after playtesting). Real desktops are often
+       mostly shortcuts and web links, which came out "all Rogues". When a
+       scan has 3+ fighters, every class gets at least MIN_CLASS_SHARE of
+       them: files move from the most common class to a missing one - the
+       biggest become Barbarians, the wordiest (then biggest) Mages, the
+       smallest Rogues. Hidden/system files always stay Rogue (rule 1).
 
 Item role (checked BEFORE fighter classification - an item never enters
 the percentile pool, and never gets scored as a fighter)
@@ -64,6 +70,7 @@ FIGHTER_FLOOR_PERCENTILE = 50.0
 # .py / .js at or above this size are treated as real files (fighter
 # classification) instead of automatically being small-script Grenades.
 SMALL_SCRIPT_SIZE_BYTES = 20_000  # ~20 KB
+MIN_CLASS_SHARE = 0.25  # rule 4: each class gets at least this share of a scan's fighters (3+ fighters)
 
 
 class FighterClass(str, Enum):
@@ -229,4 +236,36 @@ def classify_fighters(records: list[FileRecord]) -> dict[Path, ClassificationRes
             reason=reason,
         )
 
+    _balance_classes(results)
     return results
+
+
+def _balance_classes(results: dict) -> None:
+    """Rule 4: make sure no class is missing (or nearly) from a scan of 3+ fighters."""
+    fighters = [r for r in results.values() if r.role == "fighter"]
+    if len(fighters) < 3:
+        return
+    want = max(1, int(len(fighters) * MIN_CLASS_SHARE))
+    best_fit = {  # who moves INTO each class first
+        FighterClass.BARBARIAN: lambda r: (r.record.size_bytes, r.record.word_count),
+        FighterClass.MAGE: lambda r: (r.record.word_count, r.record.size_bytes),
+        FighterClass.ROGUE: lambda r: (-r.record.size_bytes, -r.record.word_count),
+    }
+
+    def members(fighter_class):
+        return [r for r in fighters if r.fighter_class == fighter_class]
+
+    for _ in range(len(fighters)):
+        short = [c for c in FighterClass if len(members(c)) < want]
+        if not short:
+            return
+        target = short[0]
+        donor_class = max(FighterClass, key=lambda c: len(members(c)))
+        if len(members(donor_class)) <= want:
+            return  # nobody can spare a file
+        movable = [r for r in members(donor_class) if not r.record.is_obscured]
+        if not movable:
+            return
+        chosen = max(movable, key=best_fit[target])
+        chosen.reason = f"moved to {target.value} so every class shows up (was {donor_class.value}: {chosen.reason})"
+        chosen.fighter_class = target
