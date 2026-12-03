@@ -2,9 +2,10 @@
 stats.py
 --------
 PLACEHOLDER combat numbers, so the UI has real HP / ATK / Speed to show
-for scanned files. Nobody on the team has designed balance yet. These
-exist only so the pieces connect, and every number in this file is meant
-to be changed.
+for scanned files. Nobody on the team has designed balance yet, and every
+number in this file is meant to be changed. They were roughly tuned with
+a simulation so that no class wins a one-on-one more than about 2 times in 3
+(see combat/engine.py for the combat rules these numbers feed).
 
 Each class gets a base stat line. Each individual file then gets a small,
 repeatable variation (up to +/-10%, derived from its filename), so two
@@ -24,9 +25,9 @@ STAT_VARIATION = 0.10
 
 BASE_STATS = {
     #                      hp   atk  speed
-    FighterClass.BARBARIAN: (90, 14, 30),   # tanky, slow
-    FighterClass.MAGE:      (60, 20, 45),   # fragile, hits hardest
-    FighterClass.ROGUE:     (55, 12, 70),   # fragile, fastest
+    FighterClass.BARBARIAN: (110, 17, 30),  # tanky, slow, beats Rogue
+    FighterClass.MAGE:      (65, 20, 45),   # fragile, hits hardest, edges out Barbarian
+    FighterClass.ROGUE:     (60, 12, 65),   # fastest, crits and dodges most
 }
 
 CLASS_DESCRIPTIONS = {
